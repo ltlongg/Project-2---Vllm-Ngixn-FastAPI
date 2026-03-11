@@ -1,0 +1,23 @@
+# ─── Docker Ignore ────────────────────────────────────────────
+.git
+.gitignore
+.env
+.env.example
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+dist/
+build/
+.mypy_cache/
+.pytest_cache/
+.vscode/
+.idea/
+docs/
+utils/
+scripts/
+*.md
+!requirements.txt
+.venv/
+venv/
+

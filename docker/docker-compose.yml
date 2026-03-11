@@ -1,0 +1,51 @@
+# ─── Docker Compose: API Wrapper + Nginx ──────────────────────
+# Lưu ý: vLLM KHÔNG chạy ở đây — nó chạy trên Google Colab.
+# Wrapper gọi vLLM qua URL Ngrok được set trong .env
+#
+# Kiến trúc:
+#   Client → Nginx (:80) → API Wrapper (:8080) → vLLM (Colab/Ngrok)
+
+services:
+  # ─── FastAPI API Wrapper ────────────────────────────────────
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: api-wrapper
+    env_file:
+      - ../.env
+    ports:
+      - "8080:8080"
+    restart: always
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/v1/health')"]
+      interval: 30s
+      timeout: 10s
+      start_period: 15s
+      retries: 3
+    networks:
+      - app-network
+
+  # ─── Nginx Reverse Proxy + Rate Limiting ────────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-proxy
+    ports:
+      - "80:80"
+    volumes:
+      - ../nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: always
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/nginx-health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
