@@ -22,8 +22,8 @@ Client (Postman / curl / App)
           │ HTTP (Ngrok URL)
           ▼
 ┌─────────────────────┐
-│   vLLM Server       │  ← Google Colab (GPU: T4)
-│   Qwen2.5-1.5B-AWQ  │     Expose qua Ngrok
+│   vLLM Server       │  ← Google Colab (GPU: L4)
+│   Qwen3.5-4B        │     Expose qua Ngrok
 └─────────────────────┘
 ```
 
@@ -68,7 +68,7 @@ Client (Postman / curl / App)
 
 ### Bước 1: Chạy vLLM trên Google Colab
 
-Mở Google Colab, chọn **Runtime → T4 GPU**, chạy:
+Mở Google Colab, chọn **Runtime → L4 GPU**, chạy:
 
 ```python
 !pip install -q vllm pyngrok
@@ -80,11 +80,11 @@ ngrok.kill()
 
 subprocess.run("""
 nohup python -m vllm.entrypoints.openai.api_server \
-    --model Qwen/Qwen2.5-1.5B-Instruct-AWQ \
+    --model Qwen/Qwen3.5-4B \
     --host 0.0.0.0 --port 8000 \
-    --quantization awq --dtype half \
-    --gpu-memory-utilization 0.5 \
-    --max-model-len 512 \
+    --dtype half \
+    --gpu-memory-utilization 0.8 \
+    --max-model-len 4096 \
     --trust-remote-code > vllm.log 2>&1 &
 """, shell=True)
 
@@ -142,8 +142,8 @@ docker compose -f docker/docker-compose.yml logs -f api
 
 | Component | Technology |
 |-----------|-----------|
-| LLM Engine | vLLM (Google Colab T4) |
-| Model | Qwen/Qwen2.5-1.5B-Instruct-AWQ |
+| LLM Engine | vLLM (Google Colab L4) |
+| Model | Qwen/Qwen3.5-4B |
 | API Wrapper | FastAPI + httpx (async) |
 | Logging | structlog (JSON) |
 | Reverse Proxy | Nginx (rate limiting) |
